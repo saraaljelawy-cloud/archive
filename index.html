@@ -49,7 +49,7 @@ function load(){
   $("off").classList.remove("show");$("splash").classList.remove("hide");
   const f=document.createElement("iframe");
   f.src=APP_URL+(location.search||"");f.title="منظومة الأرشفة الإلكترونية";
-  f.allow="clipboard-write; fullscreen";
+  f.allow="clipboard-write; fullscreen";f.setAttribute("credentialless","");
   f.addEventListener("load",()=>setTimeout(()=>$("splash").classList.add("hide"),400));
   $("app").replaceChildren(f);
   setTimeout(()=>$("splash").classList.add("hide"),12000);
