@@ -50,7 +50,7 @@ function load(){
   if(!navigator.onLine){$("off").classList.add("show");return;}
   $("off").classList.remove("show");$("splash").classList.remove("hide");
   const f=document.createElement("iframe");
-  const qs=new URLSearchParams(location.search);const rt=store.get("arch_rt");if(rt)qs.set("rt",rt);
+  const qs=new URLSearchParams(location.search);qs.set("app","1");const rt=store.get("arch_rt");if(rt)qs.set("rt",rt);
   f.src=APP_URL+(qs.toString()?"?"+qs.toString():"");f.title="منظومة الأرشفة الإلكترونية";
   f.allow="clipboard-write; fullscreen";f.setAttribute("credentialless","");
   f.addEventListener("load",()=>setTimeout(()=>$("splash").classList.add("hide"),400));
