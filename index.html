@@ -50,12 +50,19 @@ function load(){
   if(!navigator.onLine){$("off").classList.add("show");return;}
   $("off").classList.remove("show");$("splash").classList.remove("hide");
   const f=document.createElement("iframe");
-  f.src=APP_URL+(location.search||"");f.title="منظومة الأرشفة الإلكترونية";
+  const qs=new URLSearchParams(location.search);const rt=store.get("arch_rt");if(rt)qs.set("rt",rt);
+  f.src=APP_URL+(qs.toString()?"?"+qs.toString():"");f.title="منظومة الأرشفة الإلكترونية";
   f.allow="clipboard-write; fullscreen";f.setAttribute("credentialless","");
   f.addEventListener("load",()=>setTimeout(()=>$("splash").classList.add("hide"),400));
   $("app").replaceChildren(f);
   setTimeout(()=>$("splash").classList.add("hide"),12000);
 }
+/* تذكّرني: المنظومة ترسل رمز الدخول المؤقت ليُحفظ هنا (التخزين داخل الإطار يُمسح عند الإغلاق) */
+addEventListener("message",e=>{
+  if(!/^https:\/\/([a-z0-9-]+\.)*googleusercontent\.com$/.test(e.origin)&&e.origin!=="https://script.google.com")return;
+  const d=e.data;if(!d||typeof d!=="object"||!("arch_rt" in d))return;
+  if(d.arch_rt&&typeof d.arch_rt==="string")store.set("arch_rt",d.arch_rt);else{try{localStorage.removeItem("arch_rt")}catch(x){}}
+});
 $("retry").addEventListener("click",load);
 addEventListener("online",()=>{if($("off").classList.contains("show"))load();});
 load();
