@@ -47,14 +47,6 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
 function load(){
   if(!navigator.onLine){$("off").classList.add("show");return;}
   $("off").classList.remove("show");$("splash").classList.remove("hide");
-  /* iPhone/iPad: Safari لا يتحمّل صفحات Google داخل إطار */
-  const IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-  if(IOS){
-    const SA=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
-    if(SA){setTimeout(()=>location.replace(APP_URL+(location.search||"")),500);return;}
-    $("app").innerHTML='<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center"><img src="i192.png" alt="" style="width:96px;height:96px;border-radius:50%;background:#fff"><h2 style="margin:0">منظومة الأرشفة الإلكترونية</h2><p style="margin:0;opacity:.85;line-height:1.8">لتثبيت التطبيق على الآيفون: اضغط زر المشاركة ⬆️ أسفل Safari، ثم اختر «إضافة إلى الشاشة الرئيسية».</p><a class="btn" href="'+APP_URL+'" style="text-decoration:none">فتح المنظومة الآن</a></div>';
-    setTimeout(()=>$("splash").classList.add("hide"),700);return;
-  }
   const f=document.createElement("iframe");
   f.src=APP_URL+(location.search||"");f.title="منظومة الأرشفة الإلكترونية";
   f.allow="clipboard-write; fullscreen";f.setAttribute("credentialless","");
