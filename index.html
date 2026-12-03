@@ -34,6 +34,12 @@
 #inst.show{display:flex}#inst img{width:40px;height:40px;border-radius:50%}#inst div{flex:1;font-size:13.5px;line-height:1.5}#inst b{display:block;font-size:14.5px}
 #inst .x{background:none;border:0;font-size:20px;color:#5d6e80;cursor:pointer;padding:4px 8px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#pdfv{position:fixed;inset:0;background:rgba(6,16,26,.62);display:none;align-items:flex-end;justify-content:center;z-index:9;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+#pdfv.show{display:flex}
+#pdfv .pc{background:#fff;color:#0f1d2b;border-radius:22px;padding:20px;width:100%;max-width:420px;display:flex;flex-direction:column;gap:10px;text-align:center;box-shadow:0 20px 50px -10px rgba(0,0,0,.6)}
+#pdfv .pi{font-size:38px;line-height:1}#pdfv b{font-size:17px}#pdfv .pn{font-size:13px;color:#5a6b7d;word-break:break-word}
+#pdfv .btn{width:100%;padding:13px}#pdf-open{background:#eef3f8;color:#0e8f86}
+#pdfv .pdf-x{border:0;background:none;color:#5a6b7d;font:inherit;padding:6px;cursor:pointer}#pdfv .ph{font-size:12.5px;color:#5a6b7d;line-height:1.6}
 </style>
 </head>
 <body>
@@ -41,6 +47,7 @@
 <div id="off"><img src="i192.png" alt="" style="width:80px;height:80px;border-radius:50%;background:#fff"><h2 style="margin:0">لا يوجد اتصال بالإنترنت</h2><p style="margin:0;opacity:.8">تحتاج المنظومة إلى الإنترنت لعرض الكتب. تحقّق من الاتصال ثم أعد المحاولة.</p><button class="btn" id="retry">إعادة المحاولة</button></div>
 <div id="app"></div>
 <div id="inst" role="dialog" aria-label="تثبيت التطبيق"><img src="i192.png" alt=""><div><b>ثبّت تطبيق الأرشيف</b><span id="inst-t">أضفه إلى شاشتك الرئيسية لفتحه بلمسة واحدة.</span></div><button class="btn" id="inst-go">تثبيت</button><button class="x" id="inst-x" aria-label="إغلاق">×</button></div>
+<div id="pdfv" role="dialog" aria-label="السجل الإداري"><div class="pc"><div class="pi">📄</div><b>السجل الإداري جاهز</b><div class="pn" id="pdf-n"></div><button class="btn" id="pdf-share" type="button">مشاركة · طباعة · حفظ</button><button class="btn" id="pdf-open" type="button">فتح الملف</button><div class="ph">من قائمة المشاركة اختر «طباعة» أو «حفظ في الملفات» أو أرسله على واتساب.</div><button class="pdf-x" id="pdf-x" type="button">إغلاق</button></div></div>
 <script>
 "use strict";
 const APP_URL="https://script.google.com/macros/s/AKfycbyJ3Uzem49nFKQNuW8Ismxz4yoEv0NcESvo3DM3bVJ_2spCt2zhc7x6P3q-vNxDGBPc/exec";
@@ -63,6 +70,21 @@ addEventListener("message",e=>{
   const d=e.data;if(!d||typeof d!=="object"||!("arch_rt" in d))return;
   if(d.arch_rt&&typeof d.arch_rt==="string")store.set("arch_rt",d.arch_rt);else{try{localStorage.removeItem("arch_rt")}catch(x){}}
 });
+/* السجل الإداري: المنظومة ترسل ملف PDF ليُشارك أو يُطبع من الهاتف */
+let PDF=null;
+addEventListener("message",e=>{
+  if(!/^https:\/\/([a-z0-9-]+\.)*googleusercontent\.com$/.test(e.origin)&&e.origin!=="https://script.google.com")return;
+  const d=e.data;if(!d||typeof d!=="object"||typeof d.arch_pdf!=="string")return;
+  try{const b=Uint8Array.from(atob(d.arch_pdf),c=>c.charCodeAt(0));
+    PDF={blob:new Blob([b],{type:"application/pdf"}),name:(typeof d.name==="string"&&d.name)||"السجل الإداري.pdf"};
+    $("pdf-n").textContent=PDF.name;$("pdfv").classList.add("show");}catch(x){}
+});
+function openPdf(){if(!PDF)return;const u=URL.createObjectURL(PDF.blob);const a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),120000);}
+$("pdf-share").addEventListener("click",async()=>{if(!PDF)return;const f=new File([PDF.blob],PDF.name,{type:"application/pdf"});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:PDF.name});return;}catch(x){if(x&&x.name==="AbortError")return;}}
+  openPdf();});
+$("pdf-open").addEventListener("click",openPdf);
+$("pdf-x").addEventListener("click",()=>$("pdfv").classList.remove("show"));
 $("retry").addEventListener("click",load);
 addEventListener("online",()=>{if($("off").classList.contains("show"))load();});
 load();
